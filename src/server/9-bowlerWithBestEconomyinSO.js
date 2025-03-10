@@ -8,7 +8,6 @@ const data = JSON.parse(fs.readFileSync(delPath, 'utf8'));
 function bowlerWithBestEconomySO(data){
     let bowersData = {};
     for(let i=0 ; i<data.length ; i++){
-        //console.log("Hai");
         if(data[i]["is_super_over"] > 0){
             let b = 0;
             if(data[i]["wide_runs"] == 0 && data[i]["noball_runs"]==0){
@@ -34,6 +33,6 @@ function bowlerWithBestEconomySO(data){
         }
     }
     fs.writeFileSync(outputPath, JSON.stringify(bestPlayerName, null, 2), 'utf8');
+    
 }
-
 bowlerWithBestEconomySO(data);
