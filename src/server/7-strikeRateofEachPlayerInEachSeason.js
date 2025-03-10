@@ -1,45 +1,39 @@
-// Find the strike rate of a batsman for each season
-
 const fs = require("fs");
 
-const matches = JSON.parse(fs.readFileSync("./src/data/matches.json"));
-const deliveries = JSON.parse(fs.readFileSync("./src/data/deliveries.json"));
+let matches = JSON.parse(fs.readFileSync("./src/data/matches.json", "utf-8"));
+let deliveries = JSON.parse(fs.readFileSync("./src/data/deliveries.json", "utf-8"));
+let outputPath = "./src/public/output/7-batsman_strike_rates.json"
+function batsmanStrikeRate(matches, deliveries, player) {
+    // Group matches by season using reduce
+    let yearGroup = matches.reduce((group, match) => {
+        (group[match.season] ||= []).push(match.id);
+        return group;
+    }, {});
 
-const matchIdToSeason = {};
-for (let i = 0; i < matches.length; i++) {
-  matchIdToSeason[matches[i].id] = matches[i].season;
-}
-const batsmanStats = {};
+    // Compute runs and balls for each season
+    let new_obj = Object.entries(yearGroup).reduce((acc, [year, matchIds]) => {
+        let filteredDeliveries = deliveries.filter(delivery =>
+            matchIds.includes(delivery.match_id) && delivery.batsman === player
+        );
 
-for (let i = 0; i < deliveries.length; i++) {
-  const delivery = deliveries[i];
-  const matchId = delivery.match_id;
-  const season = matchIdToSeason[matchId]; 
-  const batsman = delivery.batsman;
-  const runs = parseInt(delivery.batsman_runs);
-  const isWide = parseInt(delivery.wide_runs) > 0; 
-  if (!batsmanStats[batsman]) {
-    batsmanStats[batsman] = {};
-  }
-  if (!batsmanStats[batsman][season]) {
-    batsmanStats[batsman][season] = { runs: 0, balls: 0 };
-  }
+        let stats = filteredDeliveries.reduce((obj, delivery) => {
+            obj.runs += Number(delivery.batsman_runs);
+            obj.balls += 1; // Every delivery is a ball faced
+            return obj;
+        }, { runs: 0, balls: 0 });
 
-  batsmanStats[batsman][season].runs += runs;
-  if (!isWide) {
-    batsmanStats[batsman][season].balls += 1;
-  }
-}
+        if (stats.balls > 0) {
+            acc[year] = Number(((stats.runs / stats.balls) * 100).toFixed(2));
+        } else {
+            acc[year] = 0;
+        }
 
-const batsmanStrikeRates = {};
-for (const batsman in batsmanStats) {
-  batsmanStrikeRates[batsman] = {};
-  for (const season in batsmanStats[batsman]) {
-    const runs = batsmanStats[batsman][season].runs;
-    const balls = batsmanStats[batsman][season].balls;
-    const strikeRate = balls > 0 ? ((runs / balls) * 100).toFixed(2) : "0.00";
-    batsmanStrikeRates[batsman][season] = strikeRate;
-  }
+        return acc;
+    }, {});
+
+    // Convert result to JSON and save to file
+    fs.writeFileSync(outputPath, JSON.stringify({ [player]: new_obj }, null, 2));
 }
 
-fs.writeFileSync("./src/public/output/7-batsman_strike_rates.json", JSON.stringify(batsmanStrikeRates, null, 2));
+// Call the function for Virat Kohli
+batsmanStrikeRate(matches, deliveries, "V Kohli");
