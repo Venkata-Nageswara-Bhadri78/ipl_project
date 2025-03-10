@@ -1,3 +1,5 @@
+// Find the strike rate of a batsman for each season
+
 const fs = require("fs");
 
 const matches = JSON.parse(fs.readFileSync("./src/data/matches.json"));
