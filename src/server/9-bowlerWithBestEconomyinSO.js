@@ -1,4 +1,45 @@
 // Find the bowler with the best economy in super overs
+
+const fs = require("fs");
+
+let deliveries = JSON.parse(fs.readFileSync("./src/data/deliveries.json", "utf-8"));
+let outputPath = "./src/public/output/9-BestEconomyBowler-in-SO.json";
+function bowlerWithBestEconomy(deliveries) {
+    let bowlerStats = deliveries
+        .filter(delivery => delivery.is_super_over !== "0")
+        .reduce((acc, delivery) => {
+            let bowler = delivery.bowler;
+            
+            if (!acc[bowler]) {
+                acc[bowler] = { runs: 0, balls: 0, economy: 0 };
+            }
+
+            acc[bowler].runs += parseInt(delivery.total_runs);
+            
+            if (delivery.wide_runs === "0" && delivery.noball_runs === "0") {
+                acc[bowler].balls += 1;
+            }
+            
+            return acc;
+        }, {});
+    
+    let bowlerEconomy = Object.entries(bowlerStats)
+        .map(([bowler, stats]) => {
+            if (stats.balls > 0) {
+                stats.economy = Number((stats.runs / (stats.balls / 6)).toFixed(2));
+            }
+            return { bowler, economy: stats.economy };
+        })
+        .sort((a, b) => a.economy - b.economy);
+    
+    let bestBowler = bowlerEconomy[0];
+    
+    fs.writeFileSync(outputPath, JSON.stringify(bestBowler, null, 2));
+}
+
+bowlerWithBestEconomy(deliveries);
+
+/*
 const fs = require('fs');
 
 const matchesPath = './src/data/matches.json';
@@ -36,3 +77,4 @@ function bowlerWithBestEconomySO(data){
     
 }
 bowlerWithBestEconomySO(data);
+*/
