@@ -6,6 +6,18 @@ const outputPath = './src/public/output/6-playerOfTheSeries.json';
 
 let data = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
 function maxPlayerOfTheMatch(data){
+    let answer = data.reduce((acc, cv, ind, array) => {
+        if(!acc[cv.player_of_match]){
+            acc[cv.player_of_match] = 0;
+        }
+        acc[cv.player_of_match] += 1;
+        return acc;
+    }, {});
+    let topPlayer = Object.entries(answer)
+        .sort((a, b) => b[1] - a[1])
+        .map(([player, count]) => ({ player, count }))[0];
+    fs.writeFileSync(outputPath, JSON.stringify(topPlayer, null, 2), 'utf8');
+    /*
     let answer = {};
     for(let i=0 ; i<data.length ; i++){
         let potm = data[i]['player_of_match'];
@@ -27,5 +39,6 @@ function maxPlayerOfTheMatch(data){
     
     fs.writeFileSync(outputPath, JSON.stringify(playerName, null, 2), 'utf8');
     return playerName;
+    */
 }
 maxPlayerOfTheMatch(data);
