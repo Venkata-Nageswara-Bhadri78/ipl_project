@@ -7,6 +7,21 @@ const outputPath = './src/public/output/8-PlayerWithMostDismisses.json'
 
 const data = JSON.parse(fs.readFileSync(delPath, 'utf8'));
 function maxTimesDismissedByOther(data){
+    let answer = data.reduce((acc, cv) => {
+        let batsman = cv.batsman;
+        if (cv.player_dismissed && cv.player_dismissed !== batsman) {
+            acc[batsman] = (acc[batsman] || 0) + 1;
+        }
+        return acc;
+    }, {});
+
+    let maxPlayer = Object.entries(answer)
+        .sort((a, b) => b[1] - a[1]) 
+        .map(([player]) => player)[0];
+    fs.writeFileSync(outputPath, JSON.stringify(maxPlayer, null, 2), 'utf8');
+        
+    /*
+    console.log(maxPlayer);
     let answer = {};
     for(let i=0 ; i<data.length ; i++){
         let bm = data[i].batsman;
@@ -29,6 +44,6 @@ function maxTimesDismissedByOther(data){
     }
     //return maxPlayer;
     fs.writeFileSync(outputPath, JSON.stringify(maxPlayer, null, 2), 'utf8');
-    
+    */
 }
 maxTimesDismissedByOther(data);
