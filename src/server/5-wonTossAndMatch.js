@@ -7,7 +7,16 @@ const outputPath = './src/public/output/5-WonBothTossAndMatch.json';
 
 let data = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
 function findTeamsWonBothTossAndMatch(data){
-
+    let answer = data.filter(ele => ele.toss_winner == ele.winner);
+    let finalAnswer = answer.reduce((acc, cv, ind, array) => {
+        if(!acc[cv.winner]){
+            acc[cv.winner] = 0;
+        }
+        acc[cv.winner] +=1;
+        return acc;
+    }, {});
+    fs.writeFileSync(outputPath, JSON.stringify(finalAnswer, null, 2), 'utf8');
+/*
     let answer = {};
     for(let i=0 ; i<data.length ; i++){
         if(data[i]['toss_winner'] == data[i]["winner"]){
@@ -20,5 +29,6 @@ function findTeamsWonBothTossAndMatch(data){
         }
     }
   fs.writeFileSync(outputPath, JSON.stringify(answer, null, 2), 'utf8');
+*/
 }
 findTeamsWonBothTossAndMatch(data);
